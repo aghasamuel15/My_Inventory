@@ -80,11 +80,16 @@ test('logs only safe diagnostic fields from gateway errors', () => {
   assert.deepEqual(getAssistantErrorDetails('unexpected'), { name: 'UnknownError' });
 });
 
-test('provides app-specific replies for common workflow questions', () => {
+test('provides verified app-specific replies for common product questions', () => {
   assert.match(getAssistantHelpReply('How do I create an invoive?'), /Open Invoices.*Create an invoice/);
   assert.match(getAssistantHelpReply('How do I invite a teammate?'), /Settings → Team access.*Send invitation/);
   assert.match(getAssistantHelpReply('How do I import a bank statement?'), /Open Cashbook.*Import statement.*CSV, XLSX, or text-based PDF/);
   assert.match(getAssistantHelpReply('Where can I reconcile cash and bank?'), /Open Cashbook.*Reconcile.*suggested matches/);
+  assert.match(getAssistantHelpReply('Can I record sales and expenses offline?'), /recorded offline and sync when the app is online again/);
+  assert.match(getAssistantHelpReply('What can I do in inventory?'), /Open Inventory.*restocks or removals.*automatically deduct inventory/);
+  assert.match(getAssistantHelpReply('Can I turn an approved quote into an invoice?'), /Quotes can be drafted.*converted to invoices after approval/);
+  assert.match(getAssistantHelpReply('What does the reports page show?'), /sales, expenses, and profit.*CSV export/);
+  assert.match(getAssistantHelpReply('Can I send invoice payment reminders?'), /Paystack.*WhatsApp/);
   assert.equal(getAssistantHelpReply('What should I ask you?'), null);
 });
 
