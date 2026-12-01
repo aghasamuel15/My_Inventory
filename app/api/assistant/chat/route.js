@@ -4,9 +4,9 @@ import { createServerSupabaseClient } from '../../../../lib/supabaseServer';
 import {
   APP_ASSISTANT_SYSTEM_PROMPT,
   APP_ASSISTANT_UNAVAILABLE_REPLY,
+  createAssistantTextStream,
   getAssistantErrorDetails,
   getAssistantHelpReply,
-  getAssistantStreamChunk,
   validateAssistantMessages,
 } from '../../../../lib/appAssistant';
 
@@ -49,40 +49,38 @@ export async function POST(request) {
     });
   }
 
-  const result = streamText({
-    model: process.env.AI_GATEWAY_MODEL || DEFAULT_MODEL,
-    system: APP_ASSISTANT_SYSTEM_PROMPT,
-    messages: validation.messages,
-    maxOutputTokens: 400,
-    abortSignal: request.signal,
-    providerOptions: {
-      gateway: {
-        models: ['openai/gpt-4.1-mini'],
+  try {
+    const result = streamText({
+      model: process.env.AI_GATEWAY_MODEL || DEFAULT_MODEL,
+      system: APP_ASSISTANT_SYSTEM_PROMPT,
+      messages: validation.messages,
+      maxOutputTokens: 400,
+      abortSignal: request.signal,
+      providerOptions: {
+        gateway: {
+          models: ['openai/gpt-4.1-mini'],
+        },
       },
-    },
-    onError({ error }) {
-      console.error('App assistant generation failed:', getAssistantErrorDetails(error));
-    },
-  });
+      onError({ error }) {
+        console.error('App assistant generation failed:', getAssistantErrorDetails(error));
+      },
+    });
 
-  let hasOutput = false;
-  const textStream = result.stream.pipeThrough(
-    new TransformStream({
-      transform(part, controller) {
-        const chunk = getAssistantStreamChunk(part);
-        if (chunk) {
-          hasOutput = true;
-          controller.enqueue(chunk);
-        }
-      },
-      flush(controller) {
-        if (!hasOutput) controller.enqueue(APP_ASSISTANT_UNAVAILABLE_REPLY);
-      },
-    }),
-  );
+    const textStream = createAssistantTextStream(result.stream, (error) => {
+      console.error('App assistant stream failed:', getAssistantErrorDetails(error));
+    });
 
-  return createTextStreamResponse({
-    stream: textStream,
-    headers: { 'Cache-Control': 'no-store' },
-  });
+    return createTextStreamResponse({
+      stream: textStream,
+      headers: { 'Cache-Control': 'no-store' },
+    });
+  } catch (error) {
+    console.error('App assistant request failed:', getAssistantErrorDetails(error));
+    return new Response(APP_ASSISTANT_UNAVAILABLE_REPLY, {
+      headers: {
+        'Cache-Control': 'no-store',
+        'Content-Type': 'text/plain; charset=utf-8',
+      },
+    });
+  }
 }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   APP_ASSISTANT_UNAVAILABLE_REPLY,
+  createAssistantTextStream,
   getAssistantErrorDetails,
   getAssistantHelpReply,
   getAssistantStreamChunk,
@@ -60,8 +61,27 @@ test('requires the conversation to end with a user message', () => {
 
 test('preserves text and surfaces a safe message for stream errors', () => {
   assert.equal(getAssistantStreamChunk({ type: 'text-delta', text: 'Open Cashbook.' }), 'Open Cashbook.');
-  assert.match(getAssistantStreamChunk({ type: 'error', error: new Error('private provider details') }), /trouble generating an answer/);
+  assert.match(getAssistantStreamChunk({ type: 'error', error: new Error('private provider details') }), /can’t generate a detailed answer/);
   assert.equal(getAssistantStreamChunk({ type: 'finish' }), '');
+});
+
+test('turns failed and empty model streams into safe assistant replies', async () => {
+  const loggedErrors = [];
+  async function* failedStream() {
+    yield { type: 'text-delta', text: 'A partial answer.' };
+    throw new Error('private provider details');
+  }
+
+  const failedReply = await new Response(
+    createAssistantTextStream(failedStream(), (error) => loggedErrors.push(error)),
+  ).text();
+  assert.match(failedReply, /A partial answer/);
+  assert.match(failedReply, /can’t generate a detailed answer/);
+  assert.deepEqual(getAssistantErrorDetails(loggedErrors[0]), { name: 'Error' });
+
+  async function* emptyStream() {}
+  const emptyReply = await new Response(createAssistantTextStream(emptyStream())).text();
+  assert.match(emptyReply, /can’t generate a detailed answer/);
 });
 
 test('logs only safe diagnostic fields from gateway errors', () => {
@@ -95,6 +115,6 @@ test('provides verified app-specific replies for common product questions', () =
 });
 
 test('provides a visible fallback when a generation fails or returns no text', () => {
-  assert.match(getAssistantStreamChunk({ type: 'error' }), /trouble generating an answer/);
+  assert.match(getAssistantStreamChunk({ type: 'error' }), /can’t generate a detailed answer/);
   assert.match(APP_ASSISTANT_UNAVAILABLE_REPLY, /Please try again/);
 });
