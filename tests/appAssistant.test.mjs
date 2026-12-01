@@ -73,14 +73,17 @@ test('turns failed and empty model streams into safe assistant replies', async (
   }
 
   const failedReply = await new Response(
-    createAssistantTextStream(failedStream(), (error) => loggedErrors.push(error)),
+    createAssistantTextStream(failedStream(), (error) => loggedErrors.push(error))
+      .pipeThrough(new TextEncoderStream()),
   ).text();
   assert.match(failedReply, /A partial answer/);
   assert.match(failedReply, /can’t generate a detailed answer/);
   assert.deepEqual(getAssistantErrorDetails(loggedErrors[0]), { name: 'Error' });
 
   async function* emptyStream() {}
-  const emptyReply = await new Response(createAssistantTextStream(emptyStream())).text();
+  const emptyReply = await new Response(
+    createAssistantTextStream(emptyStream()).pipeThrough(new TextEncoderStream()),
+  ).text();
   assert.match(emptyReply, /can’t generate a detailed answer/);
 });
 
@@ -116,5 +119,5 @@ test('provides verified app-specific replies for common product questions', () =
 
 test('provides a visible fallback when a generation fails or returns no text', () => {
   assert.match(getAssistantStreamChunk({ type: 'error' }), /can’t generate a detailed answer/);
-  assert.match(APP_ASSISTANT_UNAVAILABLE_REPLY, /Please try again/);
+  assert.match(APP_ASSISTANT_UNAVAILABLE_REPLY, /please try again/i);
 });
