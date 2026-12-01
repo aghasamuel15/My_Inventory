@@ -12,7 +12,7 @@ import {
 
 export const runtime = 'nodejs';
 
-const DEFAULT_MODEL = 'google/gemini-3.1-flash-lite';
+const DEFAULT_MODEL = 'recursive/flint-v1.0';
 
 export async function POST(request) {
   const supabase = createServerSupabaseClient();
