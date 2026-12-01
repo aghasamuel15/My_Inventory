@@ -80,9 +80,11 @@ test('logs only safe diagnostic fields from gateway errors', () => {
   assert.deepEqual(getAssistantErrorDetails('unexpected'), { name: 'UnknownError' });
 });
 
-test('provides app-specific replies for invoice and teammate questions', () => {
+test('provides app-specific replies for common workflow questions', () => {
   assert.match(getAssistantHelpReply('How do I create an invoive?'), /Open Invoices.*Create an invoice/);
   assert.match(getAssistantHelpReply('How do I invite a teammate?'), /Settings → Team access.*Send invitation/);
+  assert.match(getAssistantHelpReply('How do I import a bank statement?'), /Open Cashbook.*Import statement.*CSV, XLSX, or text-based PDF/);
+  assert.match(getAssistantHelpReply('Where can I reconcile cash and bank?'), /Open Cashbook.*Reconcile.*suggested matches/);
   assert.equal(getAssistantHelpReply('What should I ask you?'), null);
 });
 
