@@ -199,7 +199,7 @@ export default function InventoryPage() {
     downloadStockReport(products, `stock-report-${reportDate}.csv`);
   }
 
-  function useRestockSuggestion(product) {
+  function applyRestockSuggestion(product) {
     const quantity = suggestedRestock(product);
     if (!quantity) return;
     setAdjustment({ product_id: product.id, action: 'add', quantity: String(quantity), reason: 'Suggested restock' });
@@ -244,7 +244,7 @@ export default function InventoryPage() {
                 <p className="mt-1 text-xs text-slate-500">Reorder level: {product.low_stock_threshold} {product.unit}</p>
                 <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
                   <span className="text-sm font-semibold text-amber-900">Suggested: {suggestedRestock(product)} {product.unit}</span>
-                  <button type="button" onClick={() => useRestockSuggestion(product)} className="rounded-lg bg-brand-700 px-3 py-2 text-xs font-semibold text-white hover:bg-brand-800">
+                  <button type="button" onClick={() => applyRestockSuggestion(product)} className="rounded-lg bg-brand-700 px-3 py-2 text-xs font-semibold text-white hover:bg-brand-800">
                     Restock
                   </button>
                 </div>
@@ -306,7 +306,7 @@ export default function InventoryPage() {
                       <td className="text-right">{formatNaira(product.cost_price)}</td>
                       <td className="text-right">{formatNaira(product.selling_price)}</td>
                       <td className="text-right text-emerald-700">{formatNaira(Number(product.selling_price) - Number(product.cost_price))}</td>
-                      <td>{canWriteBusinessData(businessRole) && suggestedRestock(product) > 0 ? <button type="button" onClick={() => useRestockSuggestion(product)} className="font-semibold text-amber-800 hover:underline">{suggestedRestock(product)} {product.unit} · Use</button> : '—'}</td>
+                      <td>{canWriteBusinessData(businessRole) && suggestedRestock(product) > 0 ? <button type="button" onClick={() => applyRestockSuggestion(product)} className="font-semibold text-amber-800 hover:underline">{suggestedRestock(product)} {product.unit} · Use</button> : '—'}</td>
                       <td className="text-right">{canManageBusiness(businessRole) && <button type="button" disabled={deletingProductId === product.id} title="Remove from active stock; retain its history" onClick={() => handleArchive(product)} className="text-xs font-semibold text-red-600 hover:text-red-800 disabled:cursor-wait disabled:opacity-50">{deletingProductId === product.id ? 'Deleting...' : 'Delete'}</button>}</td>
                     </tr>
                   );
@@ -351,7 +351,7 @@ export default function InventoryPage() {
                   {canWriteBusinessData(businessRole) && suggestedRestock(product) > 0 && (
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 px-3 py-2">
                       <p className="text-xs font-medium text-amber-900">Suggested restock: {suggestedRestock(product)} {product.unit}</p>
-                      <button type="button" onClick={() => useRestockSuggestion(product)} className="rounded-lg bg-white px-3 py-2 text-xs font-semibold text-amber-900 shadow-sm">Use suggestion</button>
+                      <button type="button" onClick={() => applyRestockSuggestion(product)} className="rounded-lg bg-white px-3 py-2 text-xs font-semibold text-amber-900 shadow-sm">Use suggestion</button>
                     </div>
                   )}
                   {canManageBusiness(businessRole) && <div className="mt-3 border-t border-slate-100 pt-3 text-right">
