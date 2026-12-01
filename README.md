@@ -41,6 +41,24 @@ A Nigerian SME finance tracker for recording sales, expenses, customer debt, inv
    npm run dev
 5. Open http://localhost:3000
 
+## Run with Docker
+Build the production image with the public Supabase settings used by the browser bundle:
+
+```sh
+docker build \
+  --build-arg NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co \
+  --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key \
+  -t sme-tracker .
+```
+
+Run it with the server-side settings from `.env.local`:
+
+```sh
+docker run --rm --env-file .env.local -p 3000:3000 sme-tracker
+```
+
+Open http://localhost:3000. The container runs the Next.js app; Supabase and other configured services remain external. `NEXT_PUBLIC_*` values are included in the browser bundle at build time, so rebuild the image if they change. Do not pass server secrets as build arguments or bake them into the image; provide them at runtime using the environment file.
+
 ## Tests and continuous integration
 Run the unit tests with `npm test`. GitHub Actions runs the test suite and a production build on pushes to `main`, pull requests targeting `main`, and manual workflow dispatches. The build job uses placeholder public Supabase settings and does not require production credentials.
 
