@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Papa from 'papaparse';
 import { createClient } from '../../../lib/supabaseClient';
 import { canManageBusiness, canWriteBusinessData, getBusinessContext } from '../../../lib/businessContext';
@@ -55,7 +55,7 @@ const emptyProduct = {
 };
 
 export default function InventoryPage() {
-  const supabase = createClient();
+  const [supabase] = useState(() => createClient());
   const [products, setProducts] = useState([]);
   const [allProducts, setAllProducts] = useState([]);
   const [movements, setMovements] = useState([]);
@@ -67,7 +67,7 @@ export default function InventoryPage() {
   const [businessRole, setBusinessRole] = useState('');
   const [deletingProductId, setDeletingProductId] = useState('');
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
@@ -94,11 +94,11 @@ export default function InventoryPage() {
       return totals;
     }, {}));
     setLoading(false);
-  }
+  }, [supabase]);
 
   useEffect(() => {
     load();
-  }, []);
+  }, [load]);
 
   async function handleCreate(event) {
     event.preventDefault();

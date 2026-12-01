@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { getInvoiceBalance } from '../../../lib/invoiceBalance';
 import { createClient } from '../../../lib/supabaseClient';
 import { canManageBusiness, canWriteBusinessData, getBusinessContext } from '../../../lib/businessContext';
@@ -8,7 +8,7 @@ import { canManageBusiness, canWriteBusinessData, getBusinessContext } from '../
 const formatNaira = (value) => `₦${Number(value || 0).toLocaleString('en-NG', { minimumFractionDigits: 2 })}`;
 
 export default function CustomersPage() {
-  const supabase = createClient();
+  const [supabase] = useState(() => createClient());
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [businessRole, setBusinessRole] = useState('');
@@ -17,7 +17,7 @@ export default function CustomersPage() {
   const [formError, setFormError] = useState('');
   const [form, setForm] = useState({ name: '', phone: '', email: '', address: '' });
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     setLoadError('');
     const { data: { user } } = await supabase.auth.getUser();
@@ -55,11 +55,11 @@ export default function CustomersPage() {
 
     setCustomers((customersData || []).map((customer) => ({ ...customer, owed: owedByCustomer[customer.id] || 0 })));
     setLoading(false);
-  }
+  }, [supabase]);
 
   useEffect(() => {
     load();
-  }, []);
+  }, [load]);
 
   async function handleSubmit(event) {
     event.preventDefault();

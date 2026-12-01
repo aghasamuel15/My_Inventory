@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "../../../lib/supabaseClient";
 
@@ -15,11 +15,11 @@ const statusColor = {
 };
 
 export default function InvoicesPage() {
-  const supabase = createClient();
+  const [supabase] = useState(() => createClient());
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
     const { data } = await supabase
@@ -29,9 +29,9 @@ export default function InvoicesPage() {
       .order("issue_date", { ascending: false });
     setInvoices(data || []);
     setLoading(false);
-  }
+  }, [supabase]);
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [load]);
 
   async function markPaid(id) {
     await supabase.from("invoices").update({ status: "paid" }).eq("id", id);

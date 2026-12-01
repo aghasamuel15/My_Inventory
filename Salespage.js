@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createClient } from "../../../lib/supabaseClient";
 
 function naira(n) {
@@ -8,7 +8,7 @@ function naira(n) {
 }
 
 export default function SalesPage() {
-  const supabase = createClient();
+  const [supabase] = useState(() => createClient());
   const [sales, setSales] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -21,7 +21,7 @@ export default function SalesPage() {
   });
   const [saving, setSaving] = useState(false);
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
     const [salesRes, customersRes] = await Promise.all([
@@ -31,9 +31,9 @@ export default function SalesPage() {
     setSales(salesRes.data || []);
     setCustomers(customersRes.data || []);
     setLoading(false);
-  }
+  }, [supabase]);
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); }, [load]);
 
   async function handleSubmit(e) {
     e.preventDefault();

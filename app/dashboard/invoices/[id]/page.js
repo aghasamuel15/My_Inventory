@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import Image from 'next/image';
 import PrintButton from '../../../../PrintButton';
 import InvoicePaymentForm from '../../../../components/InvoicePaymentForm';
 import SendInvoiceButton from '../../../../components/SendInvoiceButton';
@@ -80,7 +81,7 @@ export default async function InvoiceDetailPage({ params }) {
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#927b56]">{isQuote ? 'Quote / estimate' : 'Invoice'}</div>
               <div className="mt-3 flex items-center gap-3">
-                {profile?.business_logo_url && <img src={profile.business_logo_url} alt="" className="h-12 w-12 rounded-xl border border-[#e3e9e2] bg-white object-contain p-1" />}
+                {profile?.business_logo_url && <Image src={profile.business_logo_url} alt="" width={48} height={48} unoptimized className="h-12 w-12 rounded-xl border border-[#e3e9e2] bg-white object-contain p-1" />}
                 <h1 className="text-2xl font-black tracking-[-0.05em] text-[#20372c] sm:text-3xl">{profile?.business_name || 'My Business'}</h1>
               </div>
               <p className="mt-2 text-sm text-[#68756f]">{isQuote ? 'Quote' : 'Invoice'} #{invoiceNumber}</p>

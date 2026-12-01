@@ -9,7 +9,7 @@ function naira(n) {
 }
 
 export default function NewInvoicePage() {
-  const supabase = createClient();
+  const [supabase] = useState(() => createClient());
   const router = useRouter();
   const [customers, setCustomers] = useState([]);
   const [customerId, setCustomerId] = useState("");
@@ -27,7 +27,7 @@ export default function NewInvoicePage() {
       const { data } = await supabase.from("customers").select("id, name").eq("user_id", user.id).order("name");
       setCustomers(data || []);
     })();
-  }, []);
+  }, [supabase]);
 
   function updateItem(i, field, value) {
     const next = [...items];

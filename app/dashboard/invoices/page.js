@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import InvoiceCreateForm from '../../../components/InvoiceCreateForm';
 import { getInvoiceBalance, getInvoicePaidTotal } from '../../../lib/invoiceBalance';
 import { createClient } from '../../../lib/supabaseClient';
@@ -9,7 +9,7 @@ import { canWriteBusinessData, getBusinessContext } from '../../../lib/businessC
 const formatNaira = (value) => `₦${Number(value || 0).toLocaleString('en-NG', { minimumFractionDigits: 2 })}`;
 
 export default function InvoicesPage() {
-  const supabase = createClient();
+  const [supabase] = useState(() => createClient());
   const [invoices, setInvoices] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -18,7 +18,7 @@ export default function InvoicesPage() {
   const [markingPaidId, setMarkingPaidId] = useState('');
   const [businessRole, setBusinessRole] = useState('');
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     setError('');
     setStatusMessage('');
@@ -51,7 +51,7 @@ export default function InvoicesPage() {
     setInvoices(invoiceResult.data || []);
     setCustomers(customerResult.data || []);
     setLoading(false);
-  }
+  }, [supabase]);
 
   async function markInvoiceAsPaid(invoiceId, balance) {
     if (!balance || balance <= 0) return;
@@ -98,7 +98,7 @@ export default function InvoicesPage() {
 
   useEffect(() => {
     load();
-  }, []);
+  }, [load]);
 
   const today = new Date().toISOString().slice(0, 10);
   const outstanding = invoices.filter((invoice) => invoice.document_type !== 'quote' && invoice.status !== 'draft')

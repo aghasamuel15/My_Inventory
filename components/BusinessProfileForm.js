@@ -1,13 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { createClient } from '../lib/supabaseClient';
 import { canManageBusiness, getBusinessContext } from '../lib/businessContext';
 
 const maxLogoBytes = 2 * 1024 * 1024;
 
 export default function BusinessProfileForm() {
-  const supabase = createClient();
+  const [supabase] = useState(() => createClient());
   const [businessId, setBusinessId] = useState('');
   const [canManage, setCanManage] = useState(false);
   const [businessName, setBusinessName] = useState('');
@@ -57,7 +58,7 @@ export default function BusinessProfileForm() {
     }
 
     loadProfile();
-  }, []);
+  }, [supabase]);
 
   async function handleSave(event) {
     event.preventDefault();
@@ -168,7 +169,7 @@ export default function BusinessProfileForm() {
         <span className="label">Invoice logo</span>
         {logoUrl && (
           <div className="mb-3 flex items-center gap-4">
-            <img src={logoUrl} alt="Business logo preview" className="h-16 w-16 rounded border border-slate-200 object-contain p-1" />
+            <Image src={logoUrl} alt="Business logo preview" width={64} height={64} unoptimized className="h-16 w-16 rounded border border-slate-200 object-contain p-1" />
             <button type="button" className="text-sm font-semibold text-red-700" onClick={handleLogoRemove} disabled={saving || !canManage}>
               Remove logo
             </button>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createClient } from '../../../lib/supabaseClient';
 import OfflineSyncStatus from '../../../components/OfflineSyncStatus';
 import { enqueueOfflineEntry } from '../../../lib/offlineQueue';
@@ -9,7 +9,7 @@ import { canWriteBusinessData, getBusinessContext } from '../../../lib/businessC
 const formatNaira = (value) => `₦${Number(value || 0).toLocaleString('en-NG', { minimumFractionDigits: 2 })}`;
 
 export default function ExpensesPage() {
-  const supabase = createClient();
+  const [supabase] = useState(() => createClient());
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -26,7 +26,7 @@ export default function ExpensesPage() {
     payment_account: 'cash',
   });
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
@@ -72,13 +72,13 @@ export default function ExpensesPage() {
       setFormError(receiptError.message || 'Could not load receipt links.');
     }
     setLoading(false);
-  }
+  }, [supabase]);
 
   useEffect(() => {
     load();
     window.addEventListener('offline-entries-synced', load);
     return () => window.removeEventListener('offline-entries-synced', load);
-  }, []);
+  }, [load]);
 
   async function handleSubmit(event) {
     event.preventDefault();

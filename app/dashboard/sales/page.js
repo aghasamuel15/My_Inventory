@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createClient } from '../../../lib/supabaseClient';
 import { canWriteBusinessData, getBusinessContext } from '../../../lib/businessContext';
 import OfflineSyncStatus from '../../../components/OfflineSyncStatus';
@@ -10,7 +10,7 @@ const formatNaira = (value) => `₦${Number(value || 0).toLocaleString('en-NG', 
 const today = () => new Date().toLocaleDateString('en-CA');
 
 export default function SalesPage() {
-  const supabase = createClient();
+  const [supabase] = useState(() => createClient());
   const [sales, setSales] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [products, setProducts] = useState([]);
@@ -29,7 +29,7 @@ export default function SalesPage() {
   const selectedProduct = products.find((product) => product.id === form.product_id);
   const saleTotal = Number(form.quantity || 0) * Number(selectedProduct?.selling_price || 0);
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
@@ -51,13 +51,13 @@ export default function SalesPage() {
     setCustomers(customerData || []);
     setProducts(productData || []);
     setLoading(false);
-  }
+  }, [supabase]);
 
   useEffect(() => {
     load();
     window.addEventListener('offline-entries-synced', load);
     return () => window.removeEventListener('offline-entries-synced', load);
-  }, []);
+  }, [load]);
 
   async function handleSubmit(event) {
     event.preventDefault();

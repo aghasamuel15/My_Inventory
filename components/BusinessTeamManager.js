@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createClient } from '../lib/supabaseClient';
 import { canManageBusiness, getBusinessContext } from '../lib/businessContext';
 
@@ -51,7 +51,7 @@ export default function BusinessTeamManager() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
-  async function loadTeam(activeBusinessId) {
+  const loadTeam = useCallback(async (activeBusinessId) => {
     const { data, error: loadError } = await supabase
       .from('business_memberships')
       .select('id, member_name, email, role, status, user_id, created_at')
@@ -59,7 +59,7 @@ export default function BusinessTeamManager() {
       .order('created_at');
     if (loadError) throw new Error(`Could not load team members: ${loadError.message}`);
     setMembers(data || []);
-  }
+  }, [supabase]);
 
   useEffect(() => {
     async function initialize() {
@@ -87,7 +87,7 @@ export default function BusinessTeamManager() {
       }
     }
     initialize();
-  }, [supabase]);
+  }, [loadTeam, supabase]);
 
   async function inviteMember(event) {
     event.preventDefault();
